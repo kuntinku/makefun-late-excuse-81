@@ -53,6 +53,11 @@ def main() -> int:
     if written.count("\n") != 1 or len(text) > MAX_CHARS or not text.strip():
         print("error: written file fails the gate", file=sys.stderr)
         return 1
+    # Byte-count check: the file on disk must hold exactly the line plus
+    # its newline, so an encoding surprise cannot slip a different text past.
+    if os.path.getsize(path) != len((LINE + "\n").encode("utf-8")):
+        print("error: byte count does not match the line", file=sys.stderr)
+        return 1
 
     print(f"wrote {path} ({len(text)} chars)")
     return 0
